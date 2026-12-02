@@ -2222,8 +2222,6 @@ vendor/lib64/libpixelatoms_defs.so
 vendor/lib64/libpixelhealth.so
 vendor/lib64/libpixelstats.so
 vendor/lib64/libpixelstatsflags.so
-vendor/lib64/libprotobuf-cpp-full-6.33.5-absl20260526.so
-vendor/lib64/libprotobuf-cpp-lite-6.33.5-absl20260526.so
 vendor/lib64/libril-aidl.so
 vendor/lib64/libril_gfeature.so
 vendor/lib64/libril_sitril.so
