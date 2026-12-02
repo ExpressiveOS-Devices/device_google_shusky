@@ -25,6 +25,9 @@ DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay-expressiveos
 TARGET_SCREEN_HEIGHT := 2992
 TARGET_SCREEN_WIDTH := 1344
 
+# Custom flags
+TARGET_HAS_UDFPS := true
+
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="husky-user 17 CP4A.261105.040.A1 16581829 release-keys" \
     BuildSystemDesc="generic_system_google-user 17 CP4A.261105.040.A1 16581829 release-keys" \
