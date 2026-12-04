@@ -63,9 +63,15 @@ PRODUCT_SOONG_NAMESPACES += \
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 
 # Adaptive Connectivity Services (SCONE) and Google Fi (Tycho)
+ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
     SCONE-v77459 \
     Tycho
+
+# Keep Google Play services from preparing Google's OTAs (sysconfig/disable-google-ota.xml).
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
+endif
 
 # Updates come from denson9874/expressiveos_ota (ExpressiveOS's own feed and keys)
 PRODUCT_PACKAGES += \
@@ -74,10 +80,6 @@ PRODUCT_PACKAGES += \
 # NFC on after a clean flash, as stock
 PRODUCT_PACKAGES += \
     NfcOverlayHusky
-
-# Keep Google Play services from preparing Google's OTAs (sysconfig/disable-google-ota.xml).
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
 
 # Values stock husky (CP3A.261005.005) sets that our build left at the AOSP default
 PRODUCT_PACKAGES += \
