@@ -73,25 +73,54 @@ python3 "$UNPACK_BOOTIMG" --boot_img "$work/vendor_kernel_boot.src.img" --out "$
 mkdir -p "$work/ramdisk"
 lz4 -dc "$work/vkb/vendor_ramdisk00" | (cd "$work/ramdisk" && cpio -id --quiet)
 
-# Extract panel touch modules + dep/alias metadata from stock vendor_dlkm.img (non-root debugfs)
+# Extract panel touch modules + full transitive vendor_dlkm .ko closure (non-root debugfs)
 TOUCH_MODULES=(heatmap.ko goog_touch_interface.ko ftm5.ko goodix_brl_touch.ko)
-for mod in "${TOUCH_MODULES[@]}"; do
+debugfs -R "dump /lib/modules/modules.dep $work/vdlkm.modules.dep" "$OUT/images/vendor_dlkm.img" >/dev/null 2>&1
+debugfs -R "dump /lib/modules/modules.alias $work/vdlkm.modules.alias" "$OUT/images/vendor_dlkm.img" >/dev/null 2>&1
+
+mapfile -t CLOSURE_MODULES < <(python3 - "$work" "${TOUCH_MODULES[@]}" << "PY_CLOSURE"
+import pathlib, sys
+work = sys.argv[1]
+seeds = sys.argv[2:]
+mroot = pathlib.Path(work) / "ramdisk/lib/modules"
+deps = {}
+for ln in (pathlib.Path(work) / "vdlkm.modules.dep").read_text().splitlines():
+    if ":" in ln:
+        k, v = ln.split(":", 1)
+        deps[pathlib.Path(k.strip()).name] = [pathlib.Path(x).name for x in v.split()]
+ordered = []
+visited = set()
+def visit(mod):
+    if mod in visited:
+        return
+    visited.add(mod)
+    for d in deps.get(mod, []):
+        visit(d)
+    if not (mroot / mod).exists():
+        ordered.append(mod)
+for s in seeds:
+    assert s in deps, f"Touch module {s} missing from vendor_dlkm modules.dep"
+    visit(s)
+for mod in ordered:
+    print(mod)
+PY_CLOSURE
+)
+
+for mod in "${CLOSURE_MODULES[@]}"; do
     rm -f "$work/ramdisk/lib/modules/$mod"
     debugfs -R "dump /lib/modules/$mod $work/ramdisk/lib/modules/$mod" "$OUT/images/vendor_dlkm.img" >/dev/null 2>&1
     [[ -s "$work/ramdisk/lib/modules/$mod" ]] || { echo "failed to extract $mod from vendor_dlkm.img" >&2; exit 1; }
     chmod 0644 "$work/ramdisk/lib/modules/$mod"
 done
-debugfs -R "dump /lib/modules/modules.dep $work/vdlkm.modules.dep" "$OUT/images/vendor_dlkm.img" >/dev/null 2>&1
-debugfs -R "dump /lib/modules/modules.alias $work/vdlkm.modules.alias" "$OUT/images/vendor_dlkm.img" >/dev/null 2>&1
 
 # Update modules.load, modules.load.recovery, modules.blocklist, modules.dep, modules.alias inside ramdisk
-python3 - "$work" "${TOUCH_MODULES[@]}" << "PY"
+python3 - "$work" "${CLOSURE_MODULES[@]}" << "PY"
 import sys, os
 work = sys.argv[1]
 mods = sys.argv[2:]
 mroot = os.path.join(work, "ramdisk", "lib", "modules")
 
-# 1. modules.load & modules.load.recovery
+# 1. modules.load & modules.load.recovery (in topological dependency order)
 load_path = os.path.join(mroot, "modules.load")
 lines = [l.strip() for l in open(load_path) if l.strip()]
 for m in mods:
@@ -102,13 +131,13 @@ with open(load_path, "w") as f:
 with open(os.path.join(mroot, "modules.load.recovery"), "w") as f:
     f.write("\n".join(lines) + "\n")
 
-# 2. modules.blocklist (blocklist panel touch drivers during first-stage normal boot)
+# 2. modules.blocklist (blocklist added vendor_dlkm touch closure during first-stage normal boot)
 blk_path = os.path.join(mroot, "modules.blocklist")
-blk_lines = [f"blocklist {m[:-3]}" for m in mods]
+blk_lines = [f"blocklist {m}" for m in mods]
 with open(blk_path, "w") as f:
     f.write("\n".join(blk_lines) + "\n")
 
-# 3. modules.dep
+# 3. modules.dep (verify 100% of dependencies exist in vendor_kernel_boot ramdisk)
 dep_path = os.path.join(mroot, "modules.dep")
 dep_lines = [l.rstrip("\n") for l in open(dep_path) if l.strip()]
 existing_keys = {l.split(":", 1)[0].strip() for l in dep_lines}
@@ -117,13 +146,18 @@ for m in mods:
     key = f"/lib/modules/{m}"
     if key in existing_keys:
         continue
+    matched = False
     for vl in vdlkm_dep:
         norm = vl.replace("/vendor_dlkm/lib/modules/", "/lib/modules/").replace("/vendor/lib/modules/", "/lib/modules/")
         if norm.startswith(key + ":"):
             lhs, rhs = norm.split(":", 1)
-            kept = [d for d in rhs.split() if os.path.exists(os.path.join(mroot, os.path.basename(d)))]
-            dep_lines.append((lhs + ": " + " ".join(kept)).rstrip())
+            rhs_deps = rhs.split()
+            for d in rhs_deps:
+                assert os.path.exists(os.path.join(mroot, os.path.basename(d))), f"Missing transitive dep {d} for {m}"
+            dep_lines.append((lhs + ": " + " ".join(rhs_deps)).rstrip())
+            matched = True
             break
+    assert matched, f"No modules.dep entry found for {m}"
 with open(dep_path, "w") as f:
     f.write("\n".join(dep_lines) + "\n")
 

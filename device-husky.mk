@@ -84,10 +84,14 @@ PRODUCT_PACKAGES += \
 # Values stock husky (CP3A.261005.005) sets that our build left at the AOSP default
 PRODUCT_PACKAGES += \
     FrameworkResOverlayStockHusky \
-    MediaProviderOverlayStockHusky \
     SettingsOverlayStockHusky \
-    SystemUIOverlayStockHusky \
     WifiOverlayStockHusky
+
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    MediaProviderOverlayStockHusky \
+    SystemUIOverlayStockHusky
+endif
 
 # Wild Kernels' boot (EOS_WILD_BOOT, BoardConfig)
 ifneq ($(EOS_WILD_BOOT),)
