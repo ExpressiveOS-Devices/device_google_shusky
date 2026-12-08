@@ -3,6 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Normalize GMS / microG / Vanilla mode before inheriting common.mk and device makefiles
+WITH_MICROG ?= false
+ifeq ($(WITH_MICROG),true)
+WITH_GMS := false
+endif
+WITH_GMS ?= true
+
 # Inherit ExpressiveOS common configuration
 $(call inherit-product, vendor/expressiveos/config/common.mk)
 
