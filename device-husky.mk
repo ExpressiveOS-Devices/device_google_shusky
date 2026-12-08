@@ -4,6 +4,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Normalize GMS / microG / Vanilla mode before aosp_husky.mk caches device-husky.mk
+WITH_MICROG ?= false
+ifeq ($(WITH_MICROG),true)
+WITH_GMS := false
+endif
+WITH_GMS ?= true
+
 # Inherit from zuma
 include device/google/zuma/common.mk
 
