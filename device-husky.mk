@@ -19,8 +19,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     FrameworkResOverlayVendorShusky \
     PixelNfcOverlayShusky \
-    PixelWifiOverlay2023Shusky \
-    SafetyRegulatoryInfoOverlayProductShusky
+    PixelWifiOverlay2023Shusky
 
 PRODUCT_PACKAGES += \
     DMServiceOverlayVendorHusky \
