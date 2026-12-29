@@ -3,18 +3,12 @@
 # product partition
 
 # AiAi
-product/priv-app/AICorePrebuilt-aicore_20260703.00_RC01/AICorePrebuilt-aicore_20260703.00_RC01.apk;PRESIGNED
 product/priv-app/DevicePersonalizationAiAiPrebuiltPixel2023/DevicePersonalizationAiAiPrebuiltPixel2023.apk;PRESIGNED
 
 # Audio
-product/etc/ambient/matcher_tah.leveldb
-product/etc/firmware/music_detector.descriptor
-product/etc/firmware/music_detector.sound_model
 product/etc/firmware/music_detector.sound_model_2
-product/etc/firmware/music_detector.sound_model_tflite
 
 # Camera
-product/priv-app/GoogleCamera/GoogleCamera.apk;OVERRIDES=Camera2;PRESIGNED
 
 # Camera extensions
 product/priv-app/PixelCameraServices/PixelCameraServices.apk;PRESIGNED
@@ -33,8 +27,6 @@ product/etc/felica/mfs.cfg
 product/framework/libhwinfo.jar
 
 # Hotword
-product/priv-app/HotwordEnrollmentOKGoogleFUSIONPro/HotwordEnrollmentOKGoogleFUSIONPro.apk;PRESIGNED
-product/priv-app/HotwordEnrollmentXGoogleFUSIONPro/HotwordEnrollmentXGoogleFUSIONPro.apk;PRESIGNED
 
 # IMS
 product/etc/sysconfig/allowlist_com.shannon.imsservice.xml
@@ -43,11 +35,9 @@ product/etc/sysconfig/allowlist_com.shannon.imsservice.xml
 product/etc/libnfc-nci.conf
 
 # Now Playing
-product/app/NowPlayingPrebuilt/NowPlayingPrebuilt.apk;PRESIGNED
 
 # Permissions
 product/etc/permissions/privapp-permissions-google-p.xml:product/etc/permissions/privapp-permissions-google-p-lineage.xml
-product/etc/sysconfig/GoogleCamera_6gb_or_more_ram.xml
 
 # Radio
 product/etc/default-permissions/default-permissions_com.google.android.apps.carrier.carrierwifi.xml
@@ -112,8 +102,6 @@ system_ext/lib64/com.google.edgetpu_app_service-V10-ndk.so
 system_ext/lib64/com.google.edgetpu_vendor_service-V2-ndk.so
 
 # Hotword
-system_ext/etc/permissions/com.android.hotwordenrollment.common.util.xml
-system_ext/framework/com.android.hotwordenrollment.common.util.jar
 
 # IMS
 system_ext/etc/permissions/com.android.qns.xml

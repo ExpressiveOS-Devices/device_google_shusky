@@ -101,3 +101,8 @@ ifneq ($(WITH_GMS),true)
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/sysconfig/pixel-experience-vanilla.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/pixel-experience-vanilla.xml
 endif
+
+# GMS-dependent Google AI / Hotword / Now Playing / Google Camera blobs
+ifeq ($(WITH_GMS),true)
+$(call inherit-product-if-exists, vendor/google/shiba-gms/shiba-gms-vendor.mk)
+endif
