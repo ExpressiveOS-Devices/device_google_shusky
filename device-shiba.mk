@@ -90,3 +90,8 @@ PRODUCT_PACKAGES += \
     MediaProviderOverlayStockShiba \
     SystemUIOverlayStockShiba
 endif
+
+# Wild Kernels' boot (EOS_WILD_BOOT, BoardConfig)
+ifneq ($(EOS_WILD_BOOT),)
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+endif
