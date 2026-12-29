@@ -95,3 +95,9 @@ endif
 ifneq ($(EOS_WILD_BOOT),)
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 endif
+
+# Pixel experience feature flags on builds without vendor/gms
+ifneq ($(WITH_GMS),true)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/sysconfig/pixel-experience-vanilla.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/pixel-experience-vanilla.xml
+endif
