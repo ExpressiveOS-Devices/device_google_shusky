@@ -2251,6 +2251,7 @@ vendor/lib64/pixelstats_flags_c_lib.so
 vendor/lib64/sensors.usf.so
 vendor/lib64/soundfx/libspatialaudio.so
 vendor/lib64/thermal-budget-interface-ndk.so
+vendor/lib64/usf_sensor_hal_flags_c_lib.so
 vendor/lib64/vendor.google.battery_mitigation-V1-ndk.so
 vendor/lib64/vendor.google.battery_mitigation.service_static.so
 vendor/lib64/vendor.google.bluetooth_ext-V1-ndk.so
