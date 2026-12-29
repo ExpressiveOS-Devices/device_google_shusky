@@ -37,6 +37,12 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'vendor' else None
 
 
+def lib_fixup_remove_proto_absl_version(lib: str, *args, **kwargs):
+    # libprotobuf-cpp-{full,lite}-6.33.5-absl20260526 are the tree's
+    # libprotobuf-cpp-{full,lite} modules (same file names)
+    return lib.split('-6.33.5-')[0]
+
+
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
     (
@@ -46,6 +52,10 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.google.whitechapel.audio.extension-V10-ndk',
     ): lib_fixup_vendor_suffix,
     'android.hardware.sensors-V2-ndk': lib_fixup_remove,
+    (
+        'libprotobuf-cpp-full-6.33.5-absl20260526',
+        'libprotobuf-cpp-lite-6.33.5-absl20260526',
+    ): lib_fixup_remove_proto_absl_version,
 }
 
 blob_fixups: blob_fixups_user_type = {
