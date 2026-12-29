@@ -4,7 +4,6 @@
 
 # AiAi
 product/priv-app/AICorePrebuilt-aicore_20260703.00_RC01/AICorePrebuilt-aicore_20260703.00_RC01.apk;PRESIGNED
-product/priv-app/DeviceIntelligenceNetworkPrebuiltAstrea/DeviceIntelligenceNetworkPrebuiltAstrea.apk;PRESIGNED
 product/priv-app/DevicePersonalizationAiAiPrebuiltPixel2023/DevicePersonalizationAiAiPrebuiltPixel2023.apk;PRESIGNED
 
 # Audio
