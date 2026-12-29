@@ -40,10 +40,10 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
     (
-        'com.google.edgetpu_app_service-V6-ndk',
+        'com.google.edgetpu_app_service-V10-ndk',
         'com.google.edgetpu_vendor_service-V2-ndk',
         'vendor.google.whitechapel.audio.audioext@4.0',
-        'vendor.google.whitechapel.audio.extension-V8-ndk',
+        'vendor.google.whitechapel.audio.extension-V10-ndk',
     ): lib_fixup_vendor_suffix,
     'android.hardware.sensors-V2-ndk': lib_fixup_remove,
 }
