@@ -78,3 +78,15 @@ endif
 # NFC on after a clean flash, as stock
 PRODUCT_PACKAGES += \
     NfcOverlayShiba
+
+# Values stock shiba (CP4A.261205.008.B2) sets that our build left at the AOSP default
+PRODUCT_PACKAGES += \
+    FrameworkResOverlayStockShiba \
+    SettingsOverlayStockShiba \
+    WifiOverlayStockShiba
+
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    MediaProviderOverlayStockShiba \
+    SystemUIOverlayStockShiba
+endif
