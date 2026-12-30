@@ -37,15 +37,25 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'vendor' else None
 
 
+def lib_fixup_remove_proto_absl_version(lib: str, *args, **kwargs):
+    # libprotobuf-cpp-{full,lite}-6.33.5-absl20260526 are the tree's
+    # libprotobuf-cpp-{full,lite} modules (same file names)
+    return lib.split('-6.33.5-')[0]
+
+
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
     (
-        'com.google.edgetpu_app_service-V6-ndk',
+        'com.google.edgetpu_app_service-V10-ndk',
         'com.google.edgetpu_vendor_service-V2-ndk',
         'vendor.google.whitechapel.audio.audioext@4.0',
-        'vendor.google.whitechapel.audio.extension-V8-ndk',
+        'vendor.google.whitechapel.audio.extension-V10-ndk',
     ): lib_fixup_vendor_suffix,
     'android.hardware.sensors-V2-ndk': lib_fixup_remove,
+    (
+        'libprotobuf-cpp-full-6.33.5-absl20260526',
+        'libprotobuf-cpp-lite-6.33.5-absl20260526',
+    ): lib_fixup_remove_proto_absl_version,
 }
 
 blob_fixups: blob_fixups_user_type = {
@@ -117,6 +127,16 @@ module.add_generated_proprietary_file(
     fix_file_list=fix_vendor_file_list,
 )
 
+gms_module = ExtractUtilsModule(
+    'shiba-gms',
+    'google',
+    device_rel_path='device/google/shusky/shiba',
+    namespace_imports=namespace_imports,
+    lib_fixups=lib_fixups,
+    skip_main_proprietary_file=True,
+)
+gms_module.add_proprietary_file('proprietary-files-gms.txt')
+
 if __name__ == '__main__':
-    utils = ExtractUtils.device(module)
+    utils = ExtractUtils(module, [gms_module])
     utils.run()

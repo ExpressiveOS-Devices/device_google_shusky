@@ -4,6 +4,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Normalize GMS / microG / Vanilla mode before aosp_shiba.mk caches device-shiba.mk
+WITH_MICROG ?= false
+ifeq ($(WITH_MICROG),true)
+WITH_GMS := false
+endif
+WITH_GMS ?= true
+
 # Inherit from zuma
 include device/google/zuma/common.mk
 
@@ -56,3 +63,46 @@ PRODUCT_SOONG_NAMESPACES += \
 
 # Window extensions
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
+
+# Adaptive Connectivity Services (SCONE) and Google Fi (Tycho)
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    SCONE-v77459 \
+    Tycho
+
+# Keep Google Play services from preparing Google's OTAs (sysconfig/disable-google-ota.xml).
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
+endif
+
+# NFC on after a clean flash, as stock
+PRODUCT_PACKAGES += \
+    NfcOverlayShiba
+
+# Values stock shiba (CP4A.261205.008.B2) sets that our build left at the AOSP default
+PRODUCT_PACKAGES += \
+    FrameworkResOverlayStockShiba \
+    SettingsOverlayStockShiba \
+    WifiOverlayStockShiba
+
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    MediaProviderOverlayStockShiba \
+    SystemUIOverlayStockShiba
+endif
+
+# Wild Kernels' boot (EOS_WILD_BOOT, BoardConfig)
+ifneq ($(EOS_WILD_BOOT),)
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+endif
+
+# Pixel experience feature flags on builds without vendor/gms
+ifneq ($(WITH_GMS),true)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/sysconfig/pixel-experience-vanilla.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/pixel-experience-vanilla.xml
+endif
+
+# GMS-dependent Google AI / Hotword / Now Playing / Google Camera blobs
+ifeq ($(WITH_GMS),true)
+$(call inherit-product-if-exists, vendor/google/shiba-gms/shiba-gms-vendor.mk)
+endif
